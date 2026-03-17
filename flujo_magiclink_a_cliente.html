@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReputacionIQ — Flujo Magic Link a Cliente</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --purple: #7F77DD;
+    --blue: #378ADD;
+    --teal: #1D9E75;
+    --green: #639922;
+  }
+
+  /* Dark theme (default) */
+  [data-theme="dark"] {
+    --bg: #0f0f1a;
+    --bg2: #1a1a2e;
+    --text: #f0efeb;
+    --text-muted: #6b6a66;
+    --border: rgba(255,255,255,0.08);
+    --col-header-bg: #1a1a2e;
+
+    --node-purple-bg: rgba(127,119,221,0.12);
+    --node-purple-border: rgba(127,119,221,0.35);
+    --node-purple-text: #c8c4f8;
+    --node-purple-title: #d4d0fa;
+
+    --node-blue-bg: rgba(55,138,221,0.1);
+    --node-blue-border: rgba(55,138,221,0.3);
+    --node-blue-text: #9ec8f0;
+    --node-blue-title: #b5d4f4;
+
+    --node-teal-bg: rgba(29,158,117,0.1);
+    --node-teal-border: rgba(29,158,117,0.3);
+    --node-teal-text: #7ed4b6;
+    --node-teal-title: #9FE1CB;
+
+    --node-green-bg: rgba(99,153,34,0.12);
+    --node-green-border: rgba(99,153,34,0.35);
+    --node-green-text: #b8d98a;
+    --node-green-title: #C0DD97;
+
+    --shadow: rgba(0,0,0,0.4);
+    --toggle-bg: #22223a;
+    --toggle-text: #9e9c96;
+  }
+
+  /* Light theme */
+  [data-theme="light"] {
+    --bg: #f5f4f0;
+    --bg2: #ffffff;
+    --text: #1a1a2e;
+    --text-muted: #888780;
+    --border: rgba(0,0,0,0.1);
+    --col-header-bg: #ffffff;
+
+    --node-purple-bg: #EEEDFE;
+    --node-purple-border: rgba(127,119,221,0.4);
+    --node-purple-text: #3C3489;
+    --node-purple-title: #26215C;
+
+    --node-blue-bg: #E6F1FB;
+    --node-blue-border: rgba(55,138,221,0.4);
+    --node-blue-text: #185FA5;
+    --node-blue-title: #0C447C;
+
+    --node-teal-bg: #E1F5EE;
+    --node-teal-border: rgba(29,158,117,0.4);
+    --node-teal-text: #0F6E56;
+    --node-teal-title: #085041;
+
+    --node-green-bg: #EAF3DE;
+    --node-green-border: rgba(99,153,34,0.4);
+    --node-green-text: #3B6D11;
+    --node-green-title: #27500A;
+
+    --shadow: rgba(0,0,0,0.12);
+    --toggle-bg: #e8e7e3;
+    --toggle-text: #5F5E5A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 40px 24px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--toggle-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--toggle-text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 100;
+    letter-spacing: 0.06em;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--purple);
+    color: var(--purple);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  header .badge {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--purple);
+    border: 1px solid rgba(127,119,221,0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  header h1 {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  header p {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .diagram {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  /* Column headers */
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .col-header {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--col-header-bg);
+  }
+
+  /* Phase sections */
+  .phase {
+    margin-bottom: 8px;
+  }
+
+  .phase-label {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin: 24px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .phase-label::before,
+  .phase-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Rows */
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .cell {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Nodes */
+  .node {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid;
+    text-align: center;
+    cursor: default;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .node:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px var(--shadow);
+  }
+
+  .node .title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .node .sub {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+
+  /* Color variants */
+  .node.purple {
+    background: var(--node-purple-bg);
+    border-color: var(--node-purple-border);
+    color: var(--node-purple-text);
+  }
+  .node.purple .title { color: var(--node-purple-title); }
+
+  .node.blue {
+    background: var(--node-blue-bg);
+    border-color: var(--node-blue-border);
+    color: var(--node-blue-text);
+  }
+  .node.blue .title { color: var(--node-blue-title); }
+
+  .node.teal {
+    background: var(--node-teal-bg);
+    border-color: var(--node-teal-border);
+    color: var(--node-teal-text);
+  }
+  .node.teal .title { color: var(--node-teal-title); }
+
+  .node.green {
+    background: var(--node-green-bg);
+    border-color: var(--node-green-border);
+    color: var(--node-green-text);
+  }
+  .node.green .title { color: var(--node-green-title); }
+
+  /* Connector arrows */
+  .connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 18px;
+    padding: 4px 0;
+  }
+
+  .connector.down { flex-direction: column; gap: 0; }
+  .connector.right { flex-direction: row; }
+
+  .arrow-line {
+    width: 1px;
+    background: var(--border);
+    flex: 1;
+    min-height: 20px;
+  }
+
+  .arrow-line.h {
+    width: auto;
+    height: 1px;
+    min-width: 20px;
+    min-height: unset;
+    flex: 1;
+  }
+
+  /* SVG connector rows */
+  .connector-row {
+    height: 32px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+  }
+
+  .conn-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .v-arrow {
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--border), var(--border));
+    position: relative;
+  }
+
+  .v-arrow::after {
+    content: '▼';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    color: var(--text-muted);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .legend-dot.purple { background: var(--node-purple-bg); border: 1px solid var(--purple); }
+  .legend-dot.blue { background: var(--node-blue-bg); border: 1px solid var(--blue); }
+  .legend-dot.teal { background: var(--node-teal-bg); border: 1px solid var(--teal); }
+  .legend-dot.green { background: var(--node-green-bg); border: 1px solid var(--green); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .node:nth-child(1) { animation-delay: 0.05s; }
+  .node:nth-child(2) { animation-delay: 0.1s; }
+  .node:nth-child(3) { animation-delay: 0.15s; }
+  .node:nth-child(4) { animation-delay: 0.2s; }
+
+  footer {
+    text-align: center;
+    margin-top: 48px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  footer span {
+    color: var(--purple);
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">☀️ Tema claro</button>
+
+<header>
+  <div class="badge">ReputacionIQ — Flujo Comercial</div>
+  <h1>Del magic link al cliente activo</h1>
+  <p>Flujo completo automatizado — sin intervención manual</p>
+</header>
+
+<div class="diagram">
+
+  <!-- Column headers -->
+  <div class="columns">
+    <div class="col-header">Admin</div>
+    <div class="col-header">Prospecto</div>
+    <div class="col-header">ReputacionIQ</div>
+    <div class="col-header">Supabase BD</div>
+  </div>
+
+  <!-- FASE 1 -->
+  <div class="phase-label">Fase 1 — Preparación</div>
+
+  <div class="row">
+    <div class="cell">
+      <div class="node purple">
+        <div class="title">Crea empresa demo</div>
+        <div class="sub">Plan Crece / Despega</div>
+      </div>
+    </div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="node teal">
+        <div class="title">companies</div>
+        <div class="sub">subscriptions + plan</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-row">
+    <div class="conn-cell"><div class="v-arrow"></div></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+  </div>
+
+  <div class="row">
+    <div class="cell">
+      <div class="node purple">
+        <div class="title">Genera magic link</div>
+        <div class="sub">con claim_token</div>
+      </div>
+    </div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="node teal">
+        <div class="title">magic_tokens</div>
+        <div class="sub">token + claim_token</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-row">
+    <div class="conn-cell"><div class="v-arrow"></div></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+  </div>
+
+  <div class="row">
+    <div class="cell">
+      <div class="node purple">
+        <div class="title">Envía link al prospecto</div>
+        <div class="sub">WhatsApp / email</div>
+      </div>
+    </div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="phase-label">Fase 2 — Experiencia demo</div>
+
+  <div class="row">
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="node blue">
+        <div class="title">Abre magic link</div>
+        <div class="sub">verifica token</div>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="node teal">
+        <div class="title">verify-magic-link</div>
+        <div class="sub">devuelve claim_token</div>
+      </div>
+    </div>
+    <div class="cell"></div>
+  </div>
+
+  <div class="connector-row">
+    <div class="conn-cell"></div>
+    <div class="conn-cell"><div class="v-arrow"></div></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+  </div>
+
+  <div class="row">
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="node blue">
+        <div class="title">Dashboard demo</div>
+        <div class="sub">claim_token en sessionStorage</div>
+      </div>
+    </div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="phase-label">Fase 3 — Registro</div>
+
+  <div class="connector-row">
+    <div class="conn-cell"></div>
+    <div class="conn-cell"><div class="v-arrow"></div></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+  </div>
+
+  <div class="row">
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="node blue">
+        <div class="title">Sign in con Google</div>
+        <div class="sub">OAuth → nueva cuenta</div>
+      </div>
+    </div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+
+  <!-- FASE 4 -->
+  <div class="phase-label">Fase 4 — Transferencia automática</div>
+
+  <div class="connector-row">
+    <div class="conn-cell"></div>
+    <div class="conn-cell"><div class="v-arrow"></div></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+  </div>
+
+  <div class="row">
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="node blue">
+        <div class="title">ClientDashboard</div>
+        <div class="sub">detecta claim_token</div>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="node teal">
+        <div class="title">claim-demo-company</div>
+        <div class="sub">transfiere empresa</div>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="node teal">
+        <div class="title">companies · subscriptions</div>
+        <div class="sub">user_id actualizado</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector-row">
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"><div class="v-arrow"></div></div>
+    <div class="conn-cell"></div>
+  </div>
+
+  <div class="row">
+    <div class="cell"></div>
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="node teal">
+        <div class="title">Elimina placeholder</div>
+        <div class="sub">empresa self_service vacía</div>
+      </div>
+    </div>
+    <div class="cell"></div>
+  </div>
+
+  <!-- FASE 5 -->
+  <div class="phase-label">Fase 5 — Cliente activo</div>
+
+  <div class="connector-row">
+    <div class="conn-cell"></div>
+    <div class="conn-cell"><div class="v-arrow"></div></div>
+    <div class="conn-cell"></div>
+    <div class="conn-cell"></div>
+  </div>
+
+  <div class="row">
+    <div class="cell"></div>
+    <div class="cell">
+      <div class="node green">
+        <div class="title">Elige su plan</div>
+        <div class="sub">cliente activo — cero fricción</div>
+      </div>
+    </div>
+    <div class="cell"></div>
+    <div class="cell"></div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot purple"></div>
+      Admin
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot blue"></div>
+      Prospecto
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot teal"></div>
+      Sistema
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot green"></div>
+      Cliente activo
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span>ReputacionIQ</span> — Flujo comercial automatizado
+</footer>
+
+<script>
+  const root = document.documentElement;
+  root.setAttribute('data-theme', 'dark');
+
+  function toggleTheme() {
+    const current = root.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ Tema claro' : '🌙 Tema oscuro';
+  }
+</script>
+</body>
+</html>
